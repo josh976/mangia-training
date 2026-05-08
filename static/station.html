@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Station Evaluation — Mangia Training</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+
+<header class="app-header">
+  <h1 id="station-name-display">STATION</h1>
+  <p id="station-subtitle">Complete the evaluation to move on</p>
+</header>
+
+<div class="container">
+
+  <!-- STEP 1: Confirm station -->
+  <div id="step-confirm" class="step-panel">
+    <div class="form-card">
+      <div class="step-indicator">
+        <div class="step-dot active"></div>
+        <div class="step-dot"></div>
+        <div class="step-dot"></div>
+        <div class="step-dot"></div>
+      </div>
+      <div class="form-title">Station Check-In</div>
+      <div class="form-subtitle">Confirm the station you're at before starting</div>
+      <button class="btn btn-primary" onclick="startForm()">I'm ready — let's begin ✦</button>
+      <button class="btn btn-secondary" onclick="location.href='/'" style="margin-top:10px;">Change station</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: Employee info -->
+  <div id="step-info" class="step-panel hidden">
+    <div class="form-card">
+      <div class="step-indicator">
+        <div class="step-dot active"></div>
+        <div class="step-dot active"></div>
+        <div class="step-dot"></div>
+        <div class="step-dot"></div>
+      </div>
+      <div class="form-title">About You</div>
+      <div class="form-subtitle">Your info stays private — it's for tracking only</div>
+
+      <div class="form-group">
+        <label>Your Name *</label>
+        <input type="text" id="emp-name" placeholder="First and last name" autocomplete="off">
+      </div>
+
+      <div class="form-group">
+        <label>Position *</label>
+        <select id="emp-position">
+          <option value="">Select your position...</option>
+          <option value="FOH">FOH (Front of House)</option>
+          <option value="BOH">BOH (Back of House / Kitchen)</option>
+          <option value="Warehouse">Warehouse</option>
+          <option value="Sales">Sales</option>
+          <option value="Management">Management</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>How long have you been at Mangia? *</label>
+        <select id="emp-start-year">
+          <option value="">Select...</option>
+          <option value="New">New — just started</option>
+          <option value="2024">About 1 year (2024)</option>
+          <option value="2023">About 2 years (2023)</option>
+          <option value="2022">About 3 years (2022)</option>
+          <option value="2021">About 4 years (2021)</option>
+          <option value="2020">About 5 years (2020)</option>
+          <option value="Pre-2020">5+ years (Pre-2020)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Did you attend last year's Spring Kickoff training? *</label>
+        <div style="display:flex;gap:10px;">
+          <button class="btn btn-secondary" style="flex:1;" onclick="setReturning(true)">✓ Yes</button>
+          <button class="btn btn-secondary" style="flex:1;" onclick="setReturning(false)">✗ No / First time</button>
+        </div>
+        <input type="hidden" id="attended-last-year" value="">
+      </div>
+
+      <button class="btn btn-primary" onclick="goToK1()" id="info-next-btn" disabled>Continue to Questions →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: K1 Questions -->
+  <div id="step-k1" class="step-panel hidden">
+    <div class="form-card">
+      <div class="step-indicator">
+        <div class="step-dot active"></div>
+        <div class="step-dot active"></div>
+        <div class="step-dot active"></div>
+        <div class="step-dot"></div>
+      </div>
+      <div class="form-title">Quick Feedback</div>
+      <div class="form-subtitle">How was this station? Be honest — it helps us improve.</div>
+
+      <div class="form-group">
+        <label>How useful was this station for your job? *</label>
+        <div class="star-rating" id="k1-usefulness">
+          <input type="radio" name="k1" id="star5" value="5"><label for="star5">★</label>
+          <input type="radio" name="k1" id="star4" value="4"><label for="star4">★</label>
+          <input type="radio" name="k1" id="star3" value="3"><label for="star3">★</label>
+          <input type="radio" name="k1" id="star2" value="2"><label for="star2">★</label>
+          <input type="radio" name="k1" id="star1" value="1"><label for="star1">★</label>
+        </div>
+      </div>
+
+      <!-- Comparison to last year — shown only if returning -->
+      <div id="compare-section" class="form-group hidden">
+        <label>How does this compare to last year's training? *</label>
+        <div class="compare-grid">
+          <button class="compare-btn" onclick="selectCompare(this, 'Much Better')">Much Better ↑</button>
+          <button class="compare-btn" onclick="selectCompare(this, 'Somewhat Better')">Somewhat Better ↑</button>
+          <button class="compare-btn" onclick="selectCompare(this, 'Same')">Same</button>
+          <button class="compare-btn" onclick="selectCompare(this, 'Somewhat Worse')">Somewhat Worse ↓</button>
+          <button class="compare-btn" onclick="selectCompare(this, 'Much Worse')">Much Worse ↓</button>
+        </div>
+        <input type="hidden" id="comparison-value" value="">
+      </div>
+
+      <div class="form-group">
+        <label>What's one thing you'll take from this station?</label>
+        <textarea id="k1-open" placeholder="Keep it short — one key takeaway..."></textarea>
+      </div>
+
+      <button class="btn btn-primary" onclick="goToK2()" id="k1-next-btn" disabled>Continue →</button>
+    </div>
+  </div>
+
+  <!-- STEP 4: K2 — Three Things -->
+  <div id="step-k2" class="step-panel hidden">
+    <div class="form-card">
+      <div class="step-indicator">
+        <div class="step-dot active"></div>
+        <div class="step-dot active"></div>
+        <div class="step-dot active"></div>
+        <div class="step-dot active"></div>
+      </div>
+      <div class="form-title">The 3 Things</div>
+      <div class="form-subtitle">Before you move on — what are the 3 things this station made sure you know?</div>
+
+      <div style="background:#fff8f8;border-left:3px solid #c41e3a;padding:12px;border-radius:6px;margin-bottom:16px;font-size:13px;color:#555;">
+        <strong>💡 Tip:</strong> The trainer just covered these. Type them from memory — it locks them in.
+      </div>
+
+      <div class="form-group">
+        <label>The 3 things I learned at this station: *</label>
+        <textarea id="k2-three-things" placeholder="1. ...&#10;2. ...&#10;3. ..." required></textarea>
+      </div>
+
+      <button class="btn btn-primary" onclick="submitForm()" id="submit-btn">Submit — All Done ✓</button>
+    </div>
+  </div>
+
+  <!-- STEP 5: Confirmation -->
+  <div id="step-confirm-submit" class="step-panel hidden">
+    <div class="form-card">
+      <div class="confirm-box">
+        <div class="big-check">✓</div>
+        <h2>You're all set!</h2>
+        <p>Head to your next station. Show the trainer your confirmation screen.</p>
+        <div style="margin-top:24px;padding:16px;background:#f5f5f5;border-radius:10px;">
+          <div style="font-size:13px;color:#888;margin-bottom:4px;">Station</div>
+          <div id="confirm-station" style="font-weight:700;font-size:16px;"></div>
+        </div>
+        <button class="btn btn-primary" onclick="location.href='/'" style="margin-top:20px;">Back to Station Select</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 6: Trainer Check (shown after submit) -->
+  <div id="step-trainer-check" class="step-panel hidden">
+    <div class="trainer-check-box">
+      <div style="font-size:48px;margin-bottom:12px;">👆</div>
+      <h3>Trainer — Quick Check</h3>
+      <p>Did this employee demonstrate the 3 things?</p>
+      <div class="trainer-name">
+        <strong id="trainer-emp-name"></strong>
+        <span id="trainer-emp-station" style="font-size:13px;opacity:0.7;"></span>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-success" style="flex:1;" onclick="trainerCheck('Got It')">✓ Got It</button>
+        <button class="btn btn-danger" style="flex:1;" onclick="trainerCheck('Needs Review')">↩ Needs Review</button>
+      </div>
+      <button onclick="finishSession()" style="background:none;border:none;color:#888;margin-top:20px;font-size:13px;cursor:pointer;">Skip — Trainer not available</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // Parse station from URL
+  const stationParam = decodeURIComponent(location.pathname.split('/station/')[1] || '');
+  const stationName = stationParam.replace('%2F', '/').replace('%26', '&');
+  document.getElementById('station-name-display').textContent = stationName.toUpperCase();
+  document.getElementById('station-subtitle').textContent = 'Station Evaluation';
+  document.getElementById('confirm-station').textContent = stationName;
+  document.getElementById('trainer-emp-station').textContent = stationName;
+
+  let formData = {
+    station: stationName,
+    returning: false,
+    comparison: ''
+  };
+
+  function showStep(stepId) {
+    document.querySelectorAll('.step-panel').forEach(el => el.classList.add('hidden'));
+    document.getElementById(stepId).classList.remove('hidden');
+  }
+
+  function startForm() { showStep('step-info'); }
+
+  function setReturning(isReturning) {
+    formData.returning = isReturning;
+    document.getElementById('attended-last-year').value = isReturning ? 'yes' : 'no';
+    document.querySelectorAll('#info-next-btn')[0].parentElement.querySelectorAll('.btn-secondary').forEach(b => {
+      b.style.borderColor = '';
+      b.style.background = '';
+    });
+    event.target.style.borderColor = '#c41e3a';
+    event.target.style.background = '#c41e3a';
+    event.target.style.color = 'white';
+    checkInfoComplete();
+  }
+
+  function checkInfoComplete() {
+    const name = document.getElementById('emp-name').value.trim();
+    const pos = document.getElementById('emp-position').value;
+    const year = document.getElementById('emp-start-year').value;
+    const attended = document.getElementById('attended-last-year').value;
+    document.getElementById('info-next-btn').disabled = !(name && pos && year && attended);
+  }
+
+  document.getElementById('emp-name').addEventListener('input', checkInfoComplete);
+  document.getElementById('emp-position').addEventListener('change', checkInfoComplete);
+  document.getElementById('emp-start-year').addEventListener('change', checkInfoComplete);
+
+  function goToK1() {
+    if (formData.returning) {
+      document.getElementById('compare-section').classList.remove('hidden');
+    } else {
+      document.getElementById('compare-section').classList.add('hidden');
+    }
+    showStep('step-k1');
+  }
+
+  function selectCompare(btn, value) {
+    document.querySelectorAll('.compare-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    formData.comparison = value;
+    document.getElementById('comparison-value').value = value;
+    checkK1Complete();
+  }
+
+  function checkK1Complete() {
+    const rating = document.querySelector('input[name="k1"]:checked');
+    const compareOk = !formData.returning || formData.comparison !== '';
+    document.getElementById('k1-next-btn').disabled = !(rating && compareOk);
+  }
+
+  document.querySelectorAll('input[name="k1"]').forEach(r => r.addEventListener('change', checkK1Complete));
+
+  function goToK2() {
+    showStep('step-k2');
+  }
+
+  function submitForm() {
+    const k1_usefulness = document.querySelector('input[name="k1"]:checked').value;
+    const k1_open = document.getElementById('k1-open').value.trim();
+    const k2_three_things = document.getElementById('k2-three-things').value.trim();
+
+    if (!k2_three_things) {
+      alert('Please enter the 3 things you learned before submitting.');
+      return;
+    }
+
+    const submitBtn = document.getElementById('submit-btn');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Submitting...';
+
+    const payload = {
+      name: document.getElementById('emp-name').value.trim(),
+      position: document.getElementById('emp-position').value,
+      start_year: document.getElementById('emp-start-year').value,
+      attended_last_year: document.getElementById('attended-last-year').value,
+      comparison_to_last_year: formData.comparison || null,
+      station: formData.station,
+      k1_usefulness: parseInt(k1_usefulness),
+      k1_open: k1_open,
+      k2_three_things: k2_three_things
+    };
+
+    fetch('/api/submit-station', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams(payload).toString()
+    })
+    .then(r => r.json())
+    .then(data => {
+      if (data.success) {
+        document.getElementById('trainer-emp-name').textContent = payload.name;
+        showStep('step-confirm-submit');
+        setTimeout(() => showStep('step-trainer-check'), 1500);
+      }
+    })
+    .catch(err => {
+      alert('Submission failed. Please try again.');
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Submit — All Done ✓';
+    });
+  }
+
+  function trainerCheck(result) {
+    fetch('/api/trainer-check', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ visit_id: '', check: result }).toString()
+    });
+    finishSession();
+  }
+
+  function finishSession() {
+    showStep('step-confirm-submit');
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Dashboard — Mangia Training</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <style>
+    body { background: #f0f0f0; }
+    .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+    .dash-container { max-width: 600px; margin: 0 auto; padding: 0 16px 40px; }
+    .obs-card {
+      background: white;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+    }
+    .obs-card .emp { font-weight: 700; font-size: 15px; }
+    .obs-card .meta { font-size: 12px; color: #888; margin: 2px 0 8px; }
+    .obs-card .score { font-size: 22px; font-weight: 700; color: #f5a623; }
+    .obs-card .badge-row { margin-top: 8px; }
+    .k4-badge { padding: 3px 10px; border-radius: 4px; font-size: 12px; font-weight: 700; }
+    .k4-good { background: #e8f5e9; color: #2e7d32; }
+    .k4-warn { background: #fff3e0; color: #e65100; }
+    .k4-bad { background: #ffebee; color: #c62828; }
+    .k4-great { background: #e3f2fd; color: #1565c0; }
+    .visit-row {
+      background: white;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+      font-size: 13px;
+    }
+    .visit-row .emp { font-weight: 700; font-size: 15px; }
+    .visit-row .meta { font-size: 12px; color: #888; margin: 2px 0 6px; }
+    .visit-row .rating { color: #f5a623; font-size: 16px; }
+    .visit-row .three-things {
+      background: #fafafa;
+      border-left: 3px solid #c41e3a;
+      padding: 8px 10px;
+      border-radius: 4px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: #444;
+      white-space: pre-wrap;
+    }
+    .station-filter {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .filter-btn {
+      padding: 6px 12px;
+      border: 1.5px solid #ddd;
+      border-radius: 20px;
+      background: white;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.1s;
+    }
+    .filter-btn.active { border-color: #c41e3a; background: #c41e3a; color: white; }
+    .compare-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px solid #f0f0f0;
+      font-size: 13px;
+    }
+    .compare-bar .label { flex: 1; }
+    .compare-bar .bar-wrap { flex: 2; height: 8px; background: #e0e0e0; border-radius: 4px; }
+    .compare-bar .bar-fill { height: 100%; background: #c41e3a; border-radius: 4px; }
+    .compare-bar .count { font-weight: 600; font-size: 12px; width: 30px; text-align: right; }
+    .no-data { text-align: center; padding: 40px; color: #888; font-size: 14px; }
+  </style>
+</head>
+<body>
+
+<div id="login-screen" class="login-wrap">
+  <div class="login-box">
+    <h2>🔒 Dashboard</h2>
+    <p style="font-size:13px;color:#888;margin-bottom:20px;">Enter your password to access the training dashboard.</p>
+    <form onsubmit="doLogin(); return false;">
+      <div class="form-group" style="text-align:left;">
+        <input type="password" id="dash-password" placeholder="Password" style="text-align:center;font-size:18px;padding:14px;">
+      </div>
+      <button type="submit" class="btn btn-primary">Enter</button>
+      <div id="login-error" style="color:#c41e3a;font-size:13px;margin-top:10px;" class="hidden">Incorrect password</div>
+    </form>
+    <div style="margin-top:20px;">
+      <a href="/" style="font-size:13px;color:#888;text-decoration:none;">← Back to Home</a>
+    </div>
+  </div>
+</div>
+
+<div id="dashboard-screen" class="hidden">
+  <div class="dashboard-header">
+    <div>
+      <div style="font-weight:700;font-size:16px;">📊 Training Dashboard</div>
+      <div style="font-size:12px;opacity:0.7;">Mangia Spring Kickoff</div>
+    </div>
+    <div style="display:flex;gap:12px;align-items:center;">
+      <a href="/api/export" style="color:white;font-size:13px;text-decoration:none;" target="_blank">📥 Export CSV</a>
+      <button onclick="logout()" style="background:none;border:1px solid rgba(255,255,255,0.3);color:white;padding:6px 12px;border-radius:6px;font-size:12px;cursor:pointer;">Logout</button>
+    </div>
+  </div>
+
+  <div class="dash-container">
+    <!-- Stats row -->
+    <div class="dash-stats" id="stats-row">
+      <div class="dash-stat-card">
+        <div class="stat-num" id="stat-total">—</div>
+        <div class="stat-label">Total Responses</div>
+      </div>
+      <div class="dash-stat-card">
+        <div class="stat-num" id="stat-avg">—</div>
+        <div class="stat-label">Avg Usefulness</div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('overview')">Overview</button>
+      <button class="tab" onclick="switchTab('k2')">K2 Review</button>
+      <button class="tab" onclick="switchTab('k3k4')">K3/K4 Log</button>
+    </div>
+
+    <!-- OVERVIEW TAB -->
+    <div id="tab-overview" class="tab-content active">
+      <div class="dash-section">
+        <h3>Usefulness by Station</h3>
+        <div id="station-scores"></div>
+      </div>
+
+      <div class="dash-section">
+        <h3>K2 Completion Rate</h3>
+        <div id="k2-bars"></div>
+      </div>
+
+      <div class="dash-section">
+        <h3>Comparison to Last Year</h3>
+        <div id="compare-chart"></div>
+      </div>
+    </div>
+
+    <!-- K2 REVIEW TAB -->
+    <div id="tab-k2" class="tab-content">
+      <div class="dash-section">
+        <h3>Pending Reviews</h3>
+        <div id="pending-list"></div>
+      </div>
+      <div class="dash-section">
+        <h3>All Submissions</h3>
+        <div class="station-filter" id="station-filter"></div>
+        <div id="all-visits"></div>
+      </div>
+    </div>
+
+    <!-- K3/K4 TAB -->
+    <div id="tab-k3k4" class="tab-content">
+      <div class="dash-section">
+        <h3>Captain Observations</h3>
+        <div id="obs-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let allData = null;
+let currentFilter = 'All';
+
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab')[name === 'overview' ? 0 : name === 'k2' ? 1 : 2].classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+function doLogin() {
+  const pw = document.getElementById('dash-password').value;
+  fetch('/api/dashboard-login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: 'password=' + encodeURIComponent(pw)
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.success) {
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('dashboard-screen').classList.remove('hidden');
+      loadDashboard();
+    } else {
+      document.getElementById('login-error').classList.remove('hidden');
+    }
+  });
+}
+
+function logout() {
+  document.getElementById('dashboard-screen').classList.add('hidden');
+  document.getElementById('login-screen').classList.remove('hidden');
+  document.getElementById('dash-password').value = '';
+}
+
+function loadDashboard() {
+  fetch('/api/dashboard-data')
+  .then(r => r.json())
+  .then(data => {
+    allData = data;
+    renderOverview(data);
+    renderK2(data);
+    renderK3K4(data);
+  });
+}
+
+function stars(n) {
+  return '★'.repeat(n) + '☆'.repeat(5 - n);
+}
+
+function renderOverview(data) {
+  document.getElementById('stat-total').textContent = data.total_visits || 0;
+
+  // Overall avg usefulness
+  if (data.station_stats && data.station_stats.length) {
+    const avg = (data.station_stats.reduce((s, r) => s + (r.avg_usefulness || 0), 0) / data.station_stats.length).toFixed(1);
+    document.getElementById('stat-avg').textContent = avg;
+  }
+
+  // Station scores
+  const scoresEl = document.getElementById('station-scores');
+  if (!data.station_stats || !data.station_stats.length) {
+    scoresEl.innerHTML = '<div class="no-data">No data yet</div>';
+  } else {
+    scoresEl.innerHTML = data.station_stats.map(s => `
+      <div class="station-row">
+        <div>
+          <div class="s-name">${s.station}</div>
+          <div class="s-count">${s.count} responses</div>
+        </div>
+        <div class="s-score">${s.avg_usefulness || '—'}</div>
+      </div>
+    `).join('');
+  }
+
+  // K2 bars
+  const barsEl = document.getElementById('k2-bars');
+  if (!data.k2_stats || !data.k2_stats.length) {
+    barsEl.innerHTML = '<div class="no-data">No data yet</div>';
+  } else {
+    barsEl.innerHTML = data.k2_stats.map(s => {
+      const gotPct = s.count ? Math.round((s.got_it / s.count) * 100) : 0;
+      return `
+        <div class="station-row">
+          <div class="s-name">${s.station}</div>
+          <div style="width:60%;">
+            <div class="k2-bar"><div class="k2-bar-fill" style="width:${gotPct}%"></div></div>
+            <div style="font-size:11px;color:#888;margin-top:4px;">${s.got_it || 0}/${s.count} got it · ${s.needs_review || 0} need review</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // Comparison chart
+  const compEl = document.getElementById('compare-chart');
+  const compMap = { 'Much Better': 0, 'Somewhat Better': 1, 'Same': 2, 'Somewhat Worse': 3, 'Much Worse': 4 };
+  if (!data.comparison_stats || !data.comparison_stats.length) {
+    compEl.innerHTML = '<div class="no-data">No returning employee data yet</div>';
+  } else {
+    const total = data.comparison_stats.reduce((s, r) => s + r.count, 0);
+    compEl.innerHTML = data.comparison_stats.map(r => {
+      const pct = total ? Math.round((r.count / total) * 100) : 0;
+      return `
+        <div class="compare-bar">
+          <div class="label">${r.comparison_to_last_year || 'N/A'}</div>
+          <div class="bar-wrap"><div class="bar-fill" style="width:${pct}%"></div></div>
+          <div class="count">${pct}%</div>
+        </div>
+      `;
+    }).join('');
+  }
+}
+
+function renderK2(data) {
+  // Pending reviews
+  const pending = data.visits.filter(v => v.k2_trainer_check === 'Pending');
+  const pendingEl = document.getElementById('pending-list');
+  if (!pending.length) {
+    pendingEl.innerHTML = '<div class="no-data">No pending reviews — all caught up ✓</div>';
+  } else {
+    pendingEl.innerHTML = pending.map(v => `
+      <div class="review-item">
+        <span class="emp">${v.name}</span> · <span class="sta">${v.station}</span>
+        <div class="things">${v.k2_three_things}</div>
+        <div style="margin-top:8px;">
+          <button onclick="markReview('${v.id}', 'Got It')" class="btn btn-success" style="width:auto;padding:6px 14px;font-size:12px;display:inline-block;">✓ Got It</button>
+          <button onclick="markReview('${v.id}', 'Needs Review')" class="btn btn-danger" style="width:auto;padding:6px 14px;font-size:12px;display:inline-block;margin-left:6px;">↩ Needs Review</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // Station filter
+  const stations = ['All', ...new Set(data.visits.map(v => v.station))];
+  const filterEl = document.getElementById('station-filter');
+  filterEl.innerHTML = stations.map(s =>
+    `<button class="filter-btn ${s === 'All' ? 'active' : ''}" onclick="setFilter('${s}')">${s}</button>`
+  ).join('');
+
+  renderAllVisits(data.visits);
+}
+
+function setFilter(station) {
+  currentFilter = station;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  renderAllVisits(allData.visits);
+}
+
+function renderAllVisits(visits) {
+  const filtered = currentFilter === 'All' ? visits : visits.filter(v => v.station === currentFilter);
+  const visitsEl = document.getElementById('all-visits');
+  if (!filtered.length) {
+    visitsEl.innerHTML = '<div class="no-data">No responses yet</div>';
+  } else {
+    visitsEl.innerHTML = filtered.map(v => `
+      <div class="visit-row">
+        <div style="display:flex;justify-content:space-between;align-items:start;">
+          <div>
+            <div class="emp">${v.name}</div>
+            <div class="meta">${v.station} · ${v.position} · ${v.start_year} · ${new Date(v.timestamp).toLocaleDateString()}</div>
+            <div class="rating">${stars(v.k1_usefulness)}</div>
+          </div>
+          <div>
+            <span class="badge badge-gotit">${v.k2_trainer_check || 'Pending'}</span>
+            ${v.is_returning ? '<span class="badge badge-new" style="margin-left:4px;">Returning</span>' : ''}
+          </div>
+        </div>
+        ${v.comparison_to_last_year ? `<div style="font-size:12px;color:#888;margin-top:4px;">vs last year: <strong>${v.comparison_to_last_year}</strong></div>` : ''}
+        ${v.k1_open ? `<div style="font-size:12px;color:#666;margin-top:4px;font-style:italic;">"${v.k1_open}"</div>` : ''}
+        <div class="three-things">${v.k2_three_things}</div>
+      </div>
+    `).join('');
+  }
+}
+
+function markReview(id, check) {
+  fetch('/api/trainer-check', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: 'visit_id=' + id + '&check=' + encodeURIComponent(check)
+  })
+  .then(r => r.json())
+  .then(() => loadDashboard());
+}
+
+function renderK3K4(data) {
+  const obsEl = document.getElementById('obs-list');
+  if (!data.observations || !data.observations.length) {
+    obsEl.innerHTML = '<div class="no-data">No observations yet — captain forms will appear here after events.</div>';
+  } else {
+    obsEl.innerHTML = data.observations.map(o => {
+      let k4class = 'k4-good';
+      if (o.k4_result_indicator === 'Above expectations') k4class = 'k4-great';
+      else if (o.k4_result_indicator === 'Retraining needed') k4class = 'k4-warn';
+      else if (o.k4_result_indicator === 'Policy violation') k4class = 'k4-bad';
+      return `
+        <div class="obs-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div class="emp">${o.employee_name}</div>
+              <div class="meta">Observed by ${o.observer_name} · ${o.station} · ${new Date(o.timestamp).toLocaleDateString()}</div>
+            </div>
+            <div class="score">${stars(o.k3_behavior_score)}</div>
+          </div>
+          ${o.k3_notes ? `<div style="font-size:13px;color:#555;margin-top:6px;">"${o.k3_notes}"</div>` : ''}
+          <div class="badge-row">
+            <span class="k4-badge ${k4class}">${o.k4_result_indicator || '—'}</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+}
+</script>
+
+</body>
+</html>

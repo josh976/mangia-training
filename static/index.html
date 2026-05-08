@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Mangia Kickoff Training</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍕</text></svg>">
+</head>
+<body>
+
+<header class="app-header">
+  <h1>MANGIA KICKOFF TRAINING</h1>
+  <p>Spring Season Kickoff — Station Evaluation</p>
+</header>
+
+<div class="container">
+  <p style="font-size:14px;color:#666;margin-top:20px;line-height:1.5;">
+    Welcome to the Mangia Spring Kickoff. Rotate through each station, complete the short evaluation, and move on. The next station awaits.
+  </p>
+
+  <div class="station-grid">
+    <!-- Station 1: Uniforms -->
+    <button class="station-btn" onclick="goStation('Uniforms')">
+      <div class="station-icon">👔</div>
+      <div>
+        <div style="font-weight:700;">Uniforms</div>
+        <div style="font-size:12px;color:#888;">Policy, standards &amp; expectations</div>
+      </div>
+    </button>
+
+    <!-- Station 2: Ops/Warehouse -->
+    <button class="station-btn" onclick="goStation('Ops%2FWarehouse')">
+      <div class="station-icon">📦</div>
+      <div>
+        <div style="font-weight:700;">Ops / Warehouse</div>
+        <div style="font-size:12px;color:#888;">Packing, checklists &amp; logistics</div>
+      </div>
+    </button>
+
+    <!-- Station 3: Buffet Setup & Teardown -->
+    <button class="station-btn" onclick="goStation('Buffet%20Setup%20%26%20Teardown')">
+      <div class="station-icon">🍽️</div>
+      <div>
+        <div style="font-weight:700;">Buffet Setup &amp; Teardown</div>
+        <div style="font-size:12px;color:#888;">Service standards &amp; breakdown</div>
+      </div>
+    </button>
+
+    <!-- Station 4: Culinary -->
+    <button class="station-btn" onclick="goStation('Culinary')">
+      <div class="station-icon">👨‍🍳</div>
+      <div>
+        <div style="font-weight:700;">Culinary</div>
+        <div style="font-size:12px;color:#888;">Food standards &amp; safety</div>
+      </div>
+    </button>
+
+    <!-- Station 5: Sales/FOH -->
+    <button class="station-btn" onclick="goStation('Sales%2FFOH')">
+      <div class="station-icon">💬</div>
+      <div>
+        <div style="font-weight:700;">Sales / FOH</div>
+        <div style="font-size:12px;color:#888;">Hospitality, policy &amp; process</div>
+      </div>
+    </button>
+
+    <!-- Captain Observation (K3/K4) -->
+    <button class="station-btn captain-btn" onclick="location.href='/captain'">
+      <div class="station-icon">⭐</div>
+      <div>
+        <div style="font-weight:700;">Captain Observation</div>
+        <div style="font-size:12px;color:#aaa;">Log K3 / K4 — Event follow-up</div>
+      </div>
+    </button>
+  </div>
+
+  <!-- Dashboard shortcut -->
+  <div style="text-align:center;margin-top:28px;">
+    <a href="/dashboard" style="font-size:13px;color:#888;text-decoration:none;">📊 Dashboard Login</a>
+  </div>
+</div>
+
+<script>
+  function goStation(name) {
+    location.href = '/station/' + encodeURIComponent(name);
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Captain Observation — Mangia Training</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+
+<header class="app-header">
+  <h1>CAPTAIN OBSERVATION</h1>
+  <p>Log K3 / K4 — Event follow-up</p>
+</header>
+
+<div class="container">
+  <div class="form-card">
+    <div class="form-title">Log an Observation</div>
+    <div class="form-subtitle">After each event, record how employees applied the training. This feeds into K3 and K4 of the Kirkpatrick model.</div>
+
+    <form onsubmit="submitObservation(); return false;">
+      <div class="form-group">
+        <label>Your Name (Observer) *</label>
+        <input type="text" id="obs-name" placeholder="Captain / Event Lead name" required>
+      </div>
+
+      <div class="form-group">
+        <label>Employee Being Observed *</label>
+        <input type="text" id="emp-name" placeholder="Employee name" required>
+      </div>
+
+      <div class="form-group">
+        <label>Station / Skill Area *</label>
+        <select id="obs-station" required>
+          <option value="">Select...</option>
+          <option value="Uniforms">Uniforms</option>
+          <option value="Ops/Warehouse">Ops / Warehouse</option>
+          <option value="Buffet Setup & Teardown">Buffet Setup & Teardown</option>
+          <option value="Culinary">Culinary</option>
+          <option value="Sales/FOH">Sales / FOH</option>
+          <option value="General">General / All Around</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>How consistently did they apply the training? *</label>
+        <div class="star-rating" id="k3-rating">
+          <input type="radio" name="k3" id="k3-5" value="5"><label for="k3-5">★</label>
+          <input type="radio" name="k3" id="k3-4" value="4"><label for="k3-4">★</label>
+          <input type="radio" name="k3" id="k3-3" value="3"><label for="k3-3">★</label>
+          <input type="radio" name="k3" id="k3-2" value="2"><label for="k3-2">★</label>
+          <input type="radio" name="k3" id="k3-1" value="1"><label for="k3-1">★</label>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:#888;margin-top:4px;">
+          <span>Needs work</span><span>Nailed it</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Notes (optional)</label>
+        <textarea id="obs-notes" placeholder="What did you observe? Specific examples help..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Overall Result *</label>
+        <select id="obs-k4" required>
+          <option value="">Select outcome...</option>
+          <option value="Error-free shift">✓ Error-free shift</option>
+          <option value="Above expectations">⭐ Above expectations</option>
+          <option value="Retraining needed">↩ Retraining needed</option>
+          <option value="Policy violation">⚠ Policy violation</option>
+        </select>
+      </div>
+
+      <button type="submit" class="btn btn-primary" id="obs-submit-btn">Submit Observation ✓</button>
+    </form>
+  </div>
+
+  <div style="text-align:center;margin-top:24px;">
+    <a href="/" style="font-size:13px;color:#888;text-decoration:none;">← Back to Home</a>
+  </div>
+</div>
+
+<script>
+function submitObservation() {
+  const rating = document.querySelector('input[name="k3"]:checked');
+  if (!rating) {
+    alert('Please select a K3 rating before submitting.');
+    return;
+  }
+
+  const btn = document.getElementById('obs-submit-btn');
+  btn.disabled = true;
+  btn.textContent = 'Submitting...';
+
+  const payload = {
+    observer_name: document.getElementById('obs-name').value.trim(),
+    employee_name: document.getElementById('emp-name').value.trim(),
+    station: document.getElementById('obs-station').value,
+    k3_behavior_score: parseInt(rating.value),
+    k3_notes: document.getElementById('obs-notes').value.trim(),
+    k4_result_indicator: document.getElementById('obs-k4').value
+  };
+
+  fetch('/api/submit-observation', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams(payload).toString()
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.success) {
+      btn.textContent = '✓ Submitted!';
+      btn.style.background = '#2e7d32';
+      setTimeout(() => {
+        // Clear form
+        document.querySelectorAll('input, textarea, select').forEach(el => {
+          if (el.type === 'radio') el.checked = false;
+          else if (el.tagName === 'TEXTAREA') el.value = '';
+          else if (el.tagName === 'SELECT') el.selectedIndex = 0;
+        });
+        btn.textContent = 'Submit Observation ✓';
+        btn.style.background = '';
+        btn.disabled = false;
+      }, 1500);
+    }
+  })
+  .catch(err => {
+    alert('Submission failed. Please try again.');
+    btn.disabled = false;
+    btn.textContent = 'Submit Observation ✓';
+  });
+}
+</script>
+
+</body>
+</html>
